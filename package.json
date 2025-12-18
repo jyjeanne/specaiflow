@@ -1,0 +1,241 @@
+{
+  "name": "specaiflow",
+  "displayName": "SpecAiFlow",
+  "description": "Spec-Driven Development workflow extension with AI agent integration and UML diagram generation",
+  "version": "0.0.1",
+  "publisher": "specaiflow",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/specaiflow/specaiflow-vscode"
+  },
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Other",
+    "Programming Languages",
+    "Visualization"
+  ],
+  "keywords": [
+    "spec-driven-development",
+    "sdd",
+    "specification",
+    "uml",
+    "plantuml",
+    "ai",
+    "code-generation"
+  ],
+  "activationEvents": [
+    "workspaceContains:.specaiflow",
+    "onCommand:specaiflow.init"
+  ],
+  "main": "./dist/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "specaiflow.init",
+        "title": "Initialize Project",
+        "category": "SpecAiFlow"
+      },
+      {
+        "command": "specaiflow.createSpec",
+        "title": "Create Specification",
+        "category": "SpecAiFlow"
+      },
+      {
+        "command": "specaiflow.createPlan",
+        "title": "Create Implementation Plan",
+        "category": "SpecAiFlow"
+      },
+      {
+        "command": "specaiflow.generateTasks",
+        "title": "Generate Tasks",
+        "category": "SpecAiFlow"
+      },
+      {
+        "command": "specaiflow.implement",
+        "title": "Implement Task with AI",
+        "category": "SpecAiFlow"
+      },
+      {
+        "command": "specaiflow.generateUML",
+        "title": "Generate UML Diagram",
+        "category": "SpecAiFlow"
+      },
+      {
+        "command": "specaiflow.previewUML",
+        "title": "Preview UML Diagram",
+        "category": "SpecAiFlow"
+      },
+      {
+        "command": "specaiflow.selectAgent",
+        "title": "Select AI Agent",
+        "category": "SpecAiFlow"
+      },
+      {
+        "command": "specaiflow.showAgentCapabilities",
+        "title": "Show Agent Capabilities",
+        "category": "SpecAiFlow"
+      },
+      {
+        "command": "specaiflow.openSettings",
+        "title": "Open Settings",
+        "category": "SpecAiFlow"
+      }
+    ],
+    "configuration": {
+      "title": "SpecAiFlow",
+      "properties": {
+        "specaiflow.defaultAgent": {
+          "type": "string",
+          "default": "claude",
+          "enum": [
+            "claude",
+            "gpt4",
+            "copilot",
+            "codeium",
+            "custom"
+          ],
+          "description": "Default AI agent for code generation"
+        },
+        "specaiflow.specsFolder": {
+          "type": "string",
+          "default": "specs",
+          "description": "Folder name for specifications"
+        },
+        "specaiflow.diagramsFolder": {
+          "type": "string",
+          "default": "specs/diagrams",
+          "description": "Folder name for UML diagrams"
+        },
+        "specaiflow.autoValidate": {
+          "type": "boolean",
+          "default": true,
+          "description": "Automatically validate specifications on save"
+        },
+        "specaiflow.createGitBranch": {
+          "type": "boolean",
+          "default": true,
+          "description": "Create Git branch when starting new specification"
+        },
+        "specaiflow.plantUmlServer": {
+          "type": "string",
+          "default": "https://www.plantuml.com/plantuml",
+          "description": "PlantUML server URL for diagram rendering"
+        }
+      }
+    },
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "specaiflow-explorer",
+          "title": "SpecAiFlow",
+          "icon": "resources/icons/specaiflow.svg"
+        }
+      ]
+    },
+    "views": {
+      "specaiflow-explorer": [
+        {
+          "id": "specaiflow.specifications",
+          "name": "Specifications"
+        },
+        {
+          "id": "specaiflow.tasks",
+          "name": "Tasks"
+        },
+        {
+          "id": "specaiflow.diagrams",
+          "name": "UML Diagrams"
+        }
+      ]
+    },
+    "menus": {
+      "view/title": [
+        {
+          "command": "specaiflow.createSpec",
+          "when": "view == specaiflow.specifications",
+          "group": "navigation"
+        },
+        {
+          "command": "specaiflow.generateTasks",
+          "when": "view == specaiflow.tasks",
+          "group": "navigation"
+        },
+        {
+          "command": "specaiflow.implement",
+          "when": "view == specaiflow.tasks",
+          "group": "navigation"
+        },
+        {
+          "command": "specaiflow.generateUML",
+          "when": "view == specaiflow.diagrams",
+          "group": "navigation"
+        }
+      ],
+      "explorer/context": [
+        {
+          "command": "specaiflow.previewUML",
+          "when": "resourceExtname == .puml",
+          "group": "specaiflow"
+        }
+      ]
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run build",
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "build": "esbuild ./src/extension.ts --bundle --outfile=dist/extension.js --external:vscode --format=cjs --platform=node --minify",
+    "build:dev": "esbuild ./src/extension.ts --bundle --outfile=dist/extension.js --external:vscode --format=cjs --platform=node --sourcemap",
+    "lint": "eslint src --ext ts",
+    "lint:fix": "eslint src --ext ts --fix",
+    "format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\"",
+    "format:check": "prettier --check \"src/**/*.ts\" \"test/**/*.ts\"",
+    "test": "mocha --require ts-node/register \"test/**/*.test.ts\"",
+    "test:unit": "mocha --require ts-node/register \"test/unit/**/*.test.ts\"",
+    "test:integration": "mocha --require ts-node/register \"test/integration/**/*.test.ts\"",
+    "test:e2e": "node ./out/test/runTest.js",
+    "test:coverage": "nyc npm run test",
+    "pretest": "npm run compile",
+    "package": "vsce package",
+    "publish": "vsce publish"
+  },
+  "devDependencies": {
+    "@types/chai": "^4.3.11",
+    "@types/js-yaml": "^4.0.9",
+    "@types/mocha": "^10.0.6",
+    "@types/node": "^20.10.0",
+    "@types/plantuml-encoder": "^1.4.2",
+    "@types/sinon": "^17.0.2",
+    "@types/vscode": "^1.85.0",
+    "@typescript-eslint/eslint-plugin": "^6.13.0",
+    "@typescript-eslint/parser": "^6.13.0",
+    "@vscode/test-electron": "^2.3.8",
+    "@vscode/vsce": "^2.22.0",
+    "chai": "^4.3.10",
+    "esbuild": "^0.19.8",
+    "eslint": "^8.55.0",
+    "eslint-config-prettier": "^9.1.0",
+    "mocha": "^10.2.0",
+    "nyc": "^15.1.0",
+    "prettier": "^3.1.0",
+    "sinon": "^17.0.1",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.3.2"
+  },
+  "dependencies": {
+    "@octokit/rest": "^20.0.2",
+    "axios": "^1.6.2",
+    "handlebars": "^4.7.8",
+    "js-yaml": "^4.1.1",
+    "jsonc-parser": "^3.2.0",
+    "jspdf": "^3.0.4",
+    "plantuml-encoder": "^1.4.0",
+    "simple-git": "^3.21.0",
+    "ts-morph": "^21.0.1",
+    "yaml": "^2.3.4",
+    "zod": "^3.22.4"
+  }
+}

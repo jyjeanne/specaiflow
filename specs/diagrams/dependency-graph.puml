@@ -1,0 +1,153 @@
+@startuml Dependency Graph - SpecAiFlow
+skinparam backgroundColor #FEFEFE
+skinparam component {
+    BackgroundColor #F8F9FA
+    BorderColor #333333
+}
+skinparam package {
+    BackgroundColor #E8F4F8
+    BorderColor #666666
+}
+
+title SpecAiFlow - Package Dependency Graph
+
+package "Application" {
+    [specaiflow] as app
+    note right of app
+        VS Code Extension
+        Version: 1.0.0
+        Node.js >= 18.x
+    end note
+}
+
+package "Production Dependencies" {
+    package "HTTP & API" {
+        [axios] as axios
+        [octokit/rest] as octokit
+    }
+
+    package "TypeScript Analysis" {
+        [ts-morph] as tsmorph
+    }
+
+    package "Git Operations" {
+        [simple-git] as simplegit
+    }
+
+    package "UML Generation" {
+        [plantuml-encoder] as pumlenc
+    }
+
+    package "Configuration" {
+        [yaml] as yaml
+        [jsonc-parser] as jsonc
+    }
+}
+
+package "Development Dependencies" {
+    package "Build Tools" {
+        [typescript] as ts
+        [esbuild] as esbuild
+        [@vscode/vsce] as vsce
+    }
+
+    package "Type Definitions" {
+        [@types/vscode] as typesvsc
+        [@types/node] as typesnode
+    }
+
+    package "Testing" {
+        [mocha] as mocha
+        [chai] as chai
+        [@vscode/test-electron] as vsctest
+    }
+
+    package "Code Quality" {
+        [eslint] as eslint
+        [prettier] as prettier
+    }
+}
+
+package "Transitive Dependencies" {
+    package "axios deps" {
+        [follow-redirects] as followred
+        [form-data] as formdata
+    }
+
+    package "octokit deps" {
+        [@octokit/core] as octcore
+        [@octokit/plugin-rest-endpoint-methods] as octrest
+    }
+
+    package "ts-morph deps" {
+        [typescript] as tslib
+        [@ts-morph/common] as tscommon
+        [code-block-writer] as codeblock
+    }
+
+    package "simple-git deps" {
+        [debug] as debug
+    }
+}
+
+package "VS Code APIs (External)" {
+    [vscode.commands] as vsccmd
+    [vscode.window] as vscwin
+    [vscode.workspace] as vscwork
+    [vscode.TreeDataProvider] as vsctree
+    [vscode.WebviewPanel] as vscweb
+}
+
+package "Node.js Built-in" {
+    [fs/promises] as fs
+    [path] as path
+    [child_process] as cp
+    [https] as https
+    [crypto] as crypto
+}
+
+' Application to production deps
+app --> axios : HTTP client
+app --> octokit : GitHub API
+app --> tsmorph : AST parsing
+app --> simplegit : Git operations
+app --> pumlenc : PlantUML encoding
+app --> yaml : YAML parsing
+app --> jsonc : JSON with comments
+
+' Application to VS Code
+app ..> vsccmd : register commands
+app ..> vscwin : UI elements
+app ..> vscwork : workspace access
+app ..> vsctree : tree views
+app ..> vscweb : webview panels
+
+' Application to Node built-in
+app ..> fs : file operations
+app ..> path : path utilities
+app ..> cp : process spawning
+app ..> https : secure requests
+
+' Transitive dependencies
+axios --> followred
+axios --> formdata
+octokit --> octcore
+octokit --> octrest
+tsmorph --> tslib
+tsmorph --> tscommon
+tsmorph --> codeblock
+simplegit --> debug
+
+' Dev dependencies (dashed)
+app ..> ts : compile
+app ..> esbuild : bundle
+app ..> vsce : package
+app ..> typesvsc : types
+app ..> typesnode : types
+app ..> mocha : test
+app ..> chai : assert
+app ..> vsctest : e2e test
+app ..> eslint : lint
+app ..> prettier : format
+
+@enduml

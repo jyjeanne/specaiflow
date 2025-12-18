@@ -1,0 +1,102 @@
+@startuml State Diagram - Task Lifecycle
+skinparam stateAttributeIconSize 0
+skinparam backgroundColor #FEFEFE
+skinparam state {
+    BackgroundColor #F8F9FA
+    BorderColor #333333
+}
+
+title SpecAiFlow - Task State Machine
+
+[*] --> Pending : Task created
+
+state Pending {
+    Pending : Entry: Add to task list
+    Pending : Icon: Circle outline (gray)
+    Pending : Actions: View, Edit, Delete
+}
+
+state InProgress {
+    InProgress : Entry: Update tree view
+    InProgress : Icon: Circle outline (blue)
+    InProgress : Actions: Pause, Complete, Block
+    InProgress : Activity: AI generating code
+}
+
+state Blocked {
+    Blocked : Entry: Show warning
+    Blocked : Icon: Warning triangle (yellow)
+    Blocked : Reason: Dependency/Issue
+    Blocked : Actions: Unblock, Cancel
+}
+
+state Completed {
+    Completed : Entry: Update progress
+    Completed : Icon: Checkmark (green)
+    Completed : Actions: Reopen, Archive
+}
+
+state Error {
+    Error : Entry: Log error
+    Error : Icon: X mark (red)
+    Error : Details: Error message
+    Error : Actions: Retry, Skip
+}
+
+state Cancelled {
+    Cancelled : Entry: Remove from active
+    Cancelled : Icon: Slash (gray)
+}
+
+' Main flow transitions
+Pending --> InProgress : start()
+Pending --> Cancelled : cancel()
+
+InProgress --> Completed : complete()
+InProgress --> Blocked : block(reason)
+InProgress --> Error : error(message)
+InProgress --> Pending : pause()
+
+Blocked --> InProgress : unblock()
+Blocked --> Cancelled : cancel()
+
+Error --> InProgress : retry()
+Error --> Pending : reset()
+Error --> Cancelled : skip()
+
+Completed --> InProgress : reopen()
+Completed --> [*] : archive()
+
+Cancelled --> [*] : remove()
+
+' Notes
+note right of Pending
+  Initial state when task
+  is generated from plan
+end note
+
+note right of InProgress
+  Only ONE task should be
+  in progress at a time
+  (configurable)
+end note
+
+note right of Blocked
+  Task cannot proceed due to:
+  - Missing dependency
+  - External blocker
+  - Clarification needed
+end note
+
+note right of Completed
+  Automatically moves to
+  next pending task
+end note
+
+note bottom of Error
+  Errors are logged to
+  Output Channel for
+  debugging
+end note
+
+@enduml

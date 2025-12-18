@@ -1,0 +1,125 @@
+@startuml Use Case Diagram - SpecAiFlow
+skinparam backgroundColor #FEFEFE
+skinparam usecase {
+    BackgroundColor #F8F9FA
+    BorderColor #333333
+}
+skinparam actor {
+    BackgroundColor #F8F9FA
+    BorderColor #333333
+}
+
+title SpecAiFlow - Use Case Diagram
+
+left to right direction
+
+actor "Developer" as Dev
+actor "AI Agent" as AI
+actor "GitHub" as GH
+
+rectangle "SpecAiFlow Extension" {
+
+    package "Project Setup" {
+        usecase "Initialize Project" as UC1
+        usecase "Configure Settings" as UC2
+        usecase "Select AI Agent" as UC3
+    }
+
+    package "Specification Management" {
+        usecase "Create Specification" as UC4
+        usecase "Edit Specification" as UC5
+        usecase "Validate Specification" as UC6
+        usecase "Clarify Requirements" as UC7
+    }
+
+    package "Planning" {
+        usecase "Create Implementation Plan" as UC8
+        usecase "Generate Data Models" as UC9
+        usecase "Define API Contracts" as UC10
+        usecase "Analyze Consistency" as UC11
+    }
+
+    package "Task Management" {
+        usecase "Generate Tasks" as UC12
+        usecase "View Task List" as UC13
+        usecase "Update Task Status" as UC14
+        usecase "Generate Checklist" as UC15
+    }
+
+    package "Implementation" {
+        usecase "Implement Feature" as UC16
+        usecase "Review Code" as UC17
+        usecase "Run Tests" as UC18
+        usecase "Commit Changes" as UC19
+    }
+
+    package "UML Generation" {
+        usecase "Generate Class Diagram" as UC20
+        usecase "Generate Sequence Diagram" as UC21
+        usecase "Generate Activity Diagram" as UC22
+        usecase "Generate Component Diagram" as UC23
+        usecase "Preview Diagram" as UC24
+        usecase "Export Diagram" as UC25
+        usecase "Analyze Codebase" as UC26
+    }
+
+    package "Integration" {
+        usecase "Download Templates" as UC27
+        usecase "Create GitHub Issue" as UC28
+        usecase "Create Pull Request" as UC29
+    }
+}
+
+' Developer interactions
+Dev --> UC1
+Dev --> UC2
+Dev --> UC3
+Dev --> UC4
+Dev --> UC5
+Dev --> UC7
+Dev --> UC8
+Dev --> UC12
+Dev --> UC13
+Dev --> UC14
+Dev --> UC16
+Dev --> UC17
+Dev --> UC20
+Dev --> UC21
+Dev --> UC22
+Dev --> UC23
+Dev --> UC24
+Dev --> UC25
+Dev --> UC26
+
+' AI Agent interactions
+AI --> UC6
+AI --> UC9
+AI --> UC10
+AI --> UC11
+AI --> UC15
+AI --> UC16
+AI --> UC18
+
+' GitHub interactions
+GH --> UC27
+GH --> UC28
+GH --> UC29
+
+' Include relationships
+UC1 ..> UC27 : <<include>>
+UC4 ..> UC6 : <<include>>
+UC8 ..> UC9 : <<include>>
+UC8 ..> UC10 : <<include>>
+UC12 ..> UC8 : <<include>>
+UC16 ..> UC14 : <<include>>
+UC16 ..> UC19 : <<include>>
+
+' Extend relationships
+UC7 ..> UC4 : <<extend>>
+UC11 ..> UC8 : <<extend>>
+UC15 ..> UC12 : <<extend>>
+UC21 ..> UC4 : <<extend>>
+UC22 ..> UC8 : <<extend>>
+UC20 ..> UC26 : <<extend>>
+
+@enduml

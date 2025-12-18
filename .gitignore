@@ -1,0 +1,49 @@
+# Dependencies
+node_modules/
+
+# Build outputs
+dist/
+out/
+
+# VS Code test environment
+.vscode-test/
+
+# Coverage reports
+coverage/
+.nyc_output/
+
+# Package files
+*.vsix
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE
+.idea/
+.claude/
+*.swp
+*.swo
+
+# Debug logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Environment variables
+.env
+.env.local
+.env.*.local
+
+# TypeScript cache
+*.tsbuildinfo
+
+# Lock files (optional - you may want to keep package-lock.json)
+# package-lock.json
+
+# Temporary files
+spec-kit-project/
+.claude/
+*.tmp
+*.temp
+.cache/

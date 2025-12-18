@@ -1,0 +1,155 @@
+@startuml Sequence Diagram - UML Generation
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+skinparam backgroundColor #FEFEFE
+skinparam sequence {
+    ArrowColor #333333
+    LifeLineBorderColor #333333
+    ParticipantBorderColor #333333
+    ParticipantBackgroundColor #F8F9FA
+}
+
+title SpecAiFlow - UML Diagram Generation Sequence
+
+actor User
+participant "VS Code" as VSCode
+participant "Command\nRegistry" as Commands
+participant "UML Generation\nService" as UmlService
+participant "TypeScript\nParser" as Parser
+participant "Diagram\nGenerator" as Generator
+participant "PlantUML\nEncoder" as Encoder
+participant "WebView\nPreview" as WebView
+participant "File\nSystem" as FS
+
+== Generate Class Diagram from Code ==
+
+User -> VSCode: Select TypeScript files
+User -> VSCode: Right-click "Generate Class Diagram"
+activate VSCode
+
+VSCode -> Commands: executeCommand("specaiflow.generateUml", files)
+activate Commands
+
+Commands -> UmlService: generateClassDiagram(files)
+activate UmlService
+
+loop for each file
+    UmlService -> Parser: parseFile(filePath)
+    activate Parser
+    Parser -> Parser: createProject()
+    Parser -> Parser: addSourceFile(path)
+    Parser -> Parser: extractClasses()
+    Parser -> Parser: extractInterfaces()
+    Parser -> Parser: extractRelationships()
+    Parser --> UmlService: ASTResult { classes, interfaces, relations }
+    deactivate Parser
+end
+
+UmlService -> Generator: generate(astResults)
+activate Generator
+Generator -> Generator: generateClassBlocks()
+Generator -> Generator: generateInterfaceBlocks()
+Generator -> Generator: generateRelationships()
+Generator -> Generator: generatePackages()
+Generator --> UmlService: plantUmlSource
+deactivate Generator
+
+UmlService -> Encoder: encode(plantUmlSource)
+activate Encoder
+Encoder -> Encoder: deflate(source)
+Encoder -> Encoder: base64Encode()
+Encoder --> UmlService: encodedUrl
+deactivate Encoder
+
+UmlService --> Commands: { source, encodedUrl }
+deactivate UmlService
+
+Commands -> WebView: showPreview(source, encodedUrl)
+activate WebView
+WebView -> WebView: renderHtml()
+WebView -> WebView: loadPlantUmlImage(encodedUrl)
+WebView --> User: Display diagram preview
+deactivate WebView
+
+Commands -> VSCode: showQuickPick("Save diagram?")
+VSCode --> User: Save prompt
+
+alt User chooses to save
+    User --> VSCode: "Save as .puml"
+    Commands -> FS: writeFile("diagrams/class-diagram.puml", source)
+    activate FS
+    FS --> Commands: file saved
+    deactivate FS
+    Commands -> VSCode: showInformationMessage("Diagram saved!")
+end
+
+deactivate Commands
+deactivate VSCode
+
+== Generate Sequence Diagram from Specification ==
+
+User -> VSCode: Open spec.md
+User -> VSCode: Command "Generate Sequence Diagram"
+activate VSCode
+
+VSCode -> Commands: executeCommand("specaiflow.generateSequence")
+activate Commands
+
+Commands -> UmlService: generateSequenceDiagram(specPath)
+activate UmlService
+
+UmlService -> FS: readFile(specPath)
+activate FS
+FS --> UmlService: specContent
+deactivate FS
+
+UmlService -> Parser: parseSpecification(specContent)
+activate Parser
+Parser -> Parser: extractUserStories()
+Parser -> Parser: extractActors()
+Parser -> Parser: extractFlows()
+Parser --> UmlService: SpecificationAST
+deactivate Parser
+
+UmlService -> Generator: generateSequence(specAST)
+activate Generator
+Generator -> Generator: defineActors()
+Generator -> Generator: generateMessages()
+Generator -> Generator: addAlternatives()
+Generator -> Generator: addLoops()
+Generator --> UmlService: plantUmlSource
+deactivate Generator
+
+UmlService -> Encoder: encode(plantUmlSource)
+Encoder --> UmlService: encodedUrl
+
+UmlService --> Commands: { source, encodedUrl }
+deactivate UmlService
+
+Commands -> WebView: showPreview(source)
+WebView --> User: Display sequence diagram
+
+deactivate Commands
+deactivate VSCode
+
+== Export Diagram ==
+
+User -> WebView: Click "Export as PNG"
+activate WebView
+
+WebView -> UmlService: exportImage(source, "png")
+activate UmlService
+
+UmlService -> UmlService: callPlantUmlServer(encodedUrl, "png")
+note right: HTTP GET to PlantUML server\nor local JAR execution
+UmlService --> WebView: imageBuffer
+
+deactivate UmlService
+
+WebView -> FS: saveFile("diagram.png", buffer)
+FS --> WebView: saved
+
+WebView --> User: "Exported to diagram.png"
+deactivate WebView
+
+@enduml

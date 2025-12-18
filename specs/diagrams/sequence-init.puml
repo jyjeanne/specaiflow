@@ -1,0 +1,129 @@
+@startuml Sequence Diagram - Project Initialization
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+skinparam backgroundColor #FEFEFE
+skinparam sequence {
+    ArrowColor #333333
+    LifeLineBorderColor #333333
+    ParticipantBorderColor #333333
+    ParticipantBackgroundColor #F8F9FA
+}
+
+title SpecAiFlow - Project Initialization Sequence
+
+actor User
+participant "VS Code\nCommand Palette" as VSCode
+participant "Extension\nHost" as Extension
+participant "Command\nRegistry" as Commands
+participant "GitHub\nService" as GitHub
+participant "Template\nService" as Template
+participant "Git\nService" as Git
+participant "File\nSystem" as FS
+participant "UI\nNotifications" as UI
+
+User -> VSCode: Ctrl+Shift+P "SpecAiFlow: Initialize"
+activate VSCode
+
+VSCode -> Extension: executeCommand("specaiflow.init")
+activate Extension
+
+Extension -> Commands: execute("init")
+activate Commands
+
+Commands -> UI: showQuickPick(AI Agents)
+activate UI
+UI --> User: Select AI Agent dialog
+User --> UI: Select agent (e.g., "copilot")
+UI --> Commands: selectedAgent
+deactivate UI
+
+Commands -> UI: showQuickPick(Project Type)
+UI --> User: Select project type
+User --> UI: Select type
+UI --> Commands: projectType
+
+Commands -> UI: showInputBox(Project Name)
+UI --> User: Enter project name
+User --> UI: "my-feature"
+UI --> Commands: projectName
+
+Commands -> UI: showProgress("Initializing...")
+activate UI
+
+Commands -> GitHub: authenticate()
+activate GitHub
+GitHub --> Commands: authenticated
+deactivate GitHub
+
+Commands -> GitHub: fetchTemplates(agent, type)
+activate GitHub
+GitHub -> GitHub: GET /repos/specaiflow/templates
+GitHub --> Commands: templateList
+deactivate GitHub
+
+Commands -> Template: downloadTemplate(templateUrl)
+activate Template
+Template -> GitHub: downloadAsset(url)
+GitHub --> Template: templateZip
+Template -> Template: extractZip()
+Template --> Commands: templatePath
+deactivate Template
+
+Commands -> FS: createDirectoryStructure()
+activate FS
+FS -> FS: mkdir(".specaiflow")
+FS -> FS: mkdir("specs")
+FS -> FS: mkdir("specs/diagrams")
+FS -> FS: mkdir("memory")
+FS --> Commands: structure created
+deactivate FS
+
+Commands -> Template: copyTemplateFiles()
+activate Template
+Template -> FS: copy(templates, destination)
+FS --> Template: files copied
+Template --> Commands: templates installed
+deactivate Template
+
+Commands -> FS: createConfigFile()
+activate FS
+FS -> FS: write(".specaiflow/config.json")
+FS --> Commands: config created
+deactivate FS
+
+alt Git not initialized
+    Commands -> Git: isGitRepo()
+    Git --> Commands: false
+
+    Commands -> UI: showQuickPick("Initialize Git?")
+    UI --> User: Git initialization prompt
+    User --> UI: "Yes"
+
+    Commands -> Git: init()
+    activate Git
+    Git -> Git: git init
+    Git -> Git: git add .
+    Git -> Git: git commit -m "Initial commit"
+    Git --> Commands: initialized
+    deactivate Git
+else Git already initialized
+    Commands -> Git: isGitRepo()
+    Git --> Commands: true
+    Commands -> Git: createBranch("spec/my-feature")
+    Git --> Commands: branch created
+end
+
+Commands -> UI: hideProgress()
+deactivate UI
+
+Commands -> UI: showInformationMessage("Project initialized!")
+UI --> User: Success notification
+
+Commands -> VSCode: openFolder(projectPath)
+VSCode --> User: Open workspace
+
+deactivate Commands
+deactivate Extension
+deactivate VSCode
+
+@enduml

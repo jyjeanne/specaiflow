@@ -1,0 +1,159 @@
+@startuml Component Diagram - SpecAiFlow
+skinparam componentStyle uml2
+skinparam backgroundColor #FEFEFE
+skinparam component {
+    BackgroundColor #F8F9FA
+    BorderColor #333333
+}
+skinparam package {
+    BackgroundColor #E8F4F8
+    BorderColor #666666
+}
+
+title SpecAiFlow VS Code Extension - Component Architecture
+
+package "VS Code Extension Host" {
+
+    package "SpecAiFlow Extension" {
+
+        component [Extension Entry\n(extension.ts)] as Entry {
+            portin activate
+            portin deactivate
+        }
+
+        package "Commands Layer" {
+            component [Command Registry] as CmdReg
+            component [Init Command] as InitCmd
+            component [Specify Command] as SpecCmd
+            component [Plan Command] as PlanCmd
+            component [Tasks Command] as TaskCmd
+            component [UML Commands] as UmlCmd
+            component [Settings Command] as SettingsCmd
+        }
+
+        package "Services Layer" {
+            component [Specification\nService] as SpecSvc
+            component [Planning\nService] as PlanSvc
+            component [Task\nService] as TaskSvc
+            component [UML Generation\nService] as UmlSvc
+            component [GitHub\nService] as GHSvc
+            component [Git\nService] as GitSvc
+            component [Template\nService] as TplSvc
+        }
+
+        package "UML Generation" {
+            component [TypeScript\nParser] as TSParser
+            component [Class\nGenerator] as ClassGen
+            component [Sequence\nGenerator] as SeqGen
+            component [Activity\nGenerator] as ActGen
+            component [Component\nGenerator] as CompGen
+            component [State\nGenerator] as StateGen
+            component [PlantUML\nEncoder] as Encoder
+        }
+
+        package "UI Providers" {
+            component [Spec Tree\nProvider] as SpecTree
+            component [Task Tree\nProvider] as TaskTree
+            component [UML Preview\nProvider] as UmlPreview
+            component [Completion\nProvider] as Completion
+        }
+
+        package "Models" {
+            component [Specification] as SpecModel
+            component [Plan] as PlanModel
+            component [Task] as TaskModel
+            component [UML Diagram] as UmlModel
+        }
+    }
+}
+
+package "VS Code APIs" {
+    component [commands] as VSCCmd
+    component [window] as VSCWin
+    component [workspace] as VSCWork
+    component [TreeDataProvider] as VSCTree
+    component [WebviewPanel] as VSCWeb
+}
+
+package "External Services" {
+    cloud "GitHub API" as GitHub
+    cloud "PlantUML Server" as PlantUML
+    database "Local File System" as FS
+    component [Git Repository] as GitRepo
+}
+
+package "Node.js Dependencies" {
+    component [axios] as Axios
+    component [octokit] as Octokit
+    component [ts-morph] as TsMorph
+    component [simple-git] as SimpleGit
+    component [plantuml-encoder] as PumlEnc
+}
+
+' Entry connections
+Entry --> CmdReg : initializes
+Entry --> VSCCmd : registers
+
+' Command connections
+CmdReg --> InitCmd
+CmdReg --> SpecCmd
+CmdReg --> PlanCmd
+CmdReg --> TaskCmd
+CmdReg --> UmlCmd
+CmdReg --> SettingsCmd
+
+' Command to Service connections
+InitCmd --> GHSvc
+InitCmd --> TplSvc
+InitCmd --> GitSvc
+SpecCmd --> SpecSvc
+PlanCmd --> PlanSvc
+TaskCmd --> TaskSvc
+UmlCmd --> UmlSvc
+
+' Service to Model connections
+SpecSvc --> SpecModel
+PlanSvc --> PlanModel
+TaskSvc --> TaskModel
+UmlSvc --> UmlModel
+
+' UML Generation connections
+UmlSvc --> TSParser
+UmlSvc --> ClassGen
+UmlSvc --> SeqGen
+UmlSvc --> ActGen
+UmlSvc --> CompGen
+UmlSvc --> StateGen
+TSParser ..> TsMorph : uses
+ClassGen --> Encoder
+SeqGen --> Encoder
+ActGen --> Encoder
+CompGen --> Encoder
+StateGen --> Encoder
+Encoder ..> PumlEnc : uses
+
+' Provider connections
+SpecTree --> SpecModel : displays
+TaskTree --> TaskModel : displays
+UmlPreview --> UmlModel : renders
+SpecTree --> VSCTree : implements
+TaskTree --> VSCTree : implements
+UmlPreview --> VSCWeb : uses
+
+' External service connections
+GHSvc ..> Axios : HTTP
+GHSvc ..> Octokit : API
+GHSvc --> GitHub : REST
+GitSvc ..> SimpleGit : wrapper
+GitSvc --> GitRepo : operations
+TplSvc --> FS : read/write
+UmlSvc --> PlantUML : render
+
+' VS Code API usage
+CmdReg --> VSCCmd : register
+SpecTree --> VSCWin : showTreeView
+TaskTree --> VSCWin : showTreeView
+UmlPreview --> VSCWin : createWebview
+SpecSvc --> VSCWork : file operations
+
+@enduml

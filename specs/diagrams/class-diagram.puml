@@ -1,0 +1,312 @@
+@startuml Class Diagram - SpecAiFlow
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+skinparam backgroundColor #FEFEFE
+skinparam class {
+    BackgroundColor #F8F9FA
+    BorderColor #333333
+    ArrowColor #333333
+}
+
+title SpecAiFlow VS Code Extension - Class Diagram
+
+package "Extension Core" {
+    class Extension <<entry>> {
+        - context: ExtensionContext
+        - commandRegistry: CommandRegistry
+        - serviceContainer: ServiceContainer
+        --
+        + activate(context: ExtensionContext): void
+        + deactivate(): void
+    }
+
+    class CommandRegistry {
+        - commands: Map<string, Command>
+        - disposables: Disposable[]
+        --
+        + registerAll(): void
+        + register(id: string, handler: Function): void
+        + execute(id: string, args: any[]): Promise<void>
+        + dispose(): void
+    }
+
+    class ServiceContainer {
+        - services: Map<string, Service>
+        --
+        + register<T>(id: string, service: T): void
+        + get<T>(id: string): T
+        + dispose(): void
+    }
+}
+
+package "Services" {
+    interface IService {
+        + dispose(): void
+    }
+
+    class SpecificationService implements IService {
+        - workspace: WorkspaceFolder
+        - templateService: TemplateService
+        --
+        + create(name: string, description: string): Promise<Specification>
+        + load(path: string): Promise<Specification>
+        + save(spec: Specification): Promise<void>
+        + validate(spec: Specification): ValidationResult
+        + dispose(): void
+    }
+
+    class PlanningService implements IService {
+        - specService: SpecificationService
+        --
+        + createPlan(spec: Specification): Promise<Plan>
+        + loadPlan(path: string): Promise<Plan>
+        + savePlan(plan: Plan): Promise<void>
+        + validatePlan(plan: Plan): ValidationResult
+        + dispose(): void
+    }
+
+    class TaskService implements IService {
+        - planService: PlanningService
+        --
+        + generateTasks(plan: Plan): Promise<Task[]>
+        + updateTask(task: Task): Promise<void>
+        + getTasksByStatus(status: TaskStatus): Task[]
+        + dispose(): void
+    }
+
+    class UmlGenerationService implements IService {
+        - parser: TypeScriptParser
+        - generators: Map<DiagramType, Generator>
+        --
+        + generateClassDiagram(files: string[]): Promise<string>
+        + generateSequenceDiagram(spec: Specification): Promise<string>
+        + generateActivityDiagram(plan: Plan): Promise<string>
+        + generateComponentDiagram(root: string): Promise<string>
+        + generateStateDiagram(file: string): Promise<string>
+        + renderPreview(puml: string): Promise<string>
+        + exportImage(puml: string, format: string): Promise<Buffer>
+        + dispose(): void
+    }
+
+    class GitHubService implements IService {
+        - octokit: Octokit
+        - token: string
+        --
+        + authenticate(): Promise<void>
+        + fetchTemplates(): Promise<Template[]>
+        + downloadTemplate(name: string): Promise<void>
+        + createIssue(task: Task): Promise<Issue>
+        + dispose(): void
+    }
+
+    class GitService implements IService {
+        - git: SimpleGit
+        - workspacePath: string
+        --
+        + init(): Promise<void>
+        + createBranch(name: string): Promise<void>
+        + commit(message: string): Promise<void>
+        + push(): Promise<void>
+        + getCurrentBranch(): Promise<string>
+        + dispose(): void
+    }
+
+    class TemplateService implements IService {
+        - templatePath: string
+        --
+        + loadTemplate(name: string): Promise<string>
+        + renderTemplate(name: string, data: object): Promise<string>
+        + saveTemplate(name: string, content: string): Promise<void>
+        + dispose(): void
+    }
+}
+
+package "Providers" {
+    class SpecTreeProvider implements TreeDataProvider {
+        - specs: Specification[]
+        - _onDidChangeTreeData: EventEmitter
+        --
+        + getTreeItem(element: SpecItem): TreeItem
+        + getChildren(element?: SpecItem): SpecItem[]
+        + refresh(): void
+    }
+
+    class TaskTreeProvider implements TreeDataProvider {
+        - tasks: Task[]
+        - _onDidChangeTreeData: EventEmitter
+        --
+        + getTreeItem(element: TaskItem): TreeItem
+        + getChildren(element?: TaskItem): TaskItem[]
+        + refresh(): void
+    }
+
+    class UmlPreviewProvider implements WebviewViewProvider {
+        - webview: WebviewView
+        - currentDiagram: string
+        --
+        + resolveWebviewView(view: WebviewView): void
+        + updatePreview(puml: string): void
+        + exportDiagram(format: string): Promise<void>
+    }
+
+    class CompletionProvider implements CompletionItemProvider {
+        --
+        + provideCompletionItems(): CompletionItem[]
+    }
+}
+
+package "Models" {
+    class Specification {
+        + id: string
+        + name: string
+        + description: string
+        + userStories: UserStory[]
+        + acceptanceCriteria: string[]
+        + createdAt: Date
+        + updatedAt: Date
+    }
+
+    class Plan {
+        + id: string
+        + specificationId: string
+        + phases: Phase[]
+        + technicalDecisions: Decision[]
+        + createdAt: Date
+    }
+
+    class Task {
+        + id: string
+        + planId: string
+        + title: string
+        + description: string
+        + status: TaskStatus
+        + priority: Priority
+        + assignee?: string
+    }
+
+    class UmlDiagram {
+        + id: string
+        + type: DiagramType
+        + sourceFile: string
+        + content: string
+        + format: string
+        + createdAt: Date
+    }
+
+    enum TaskStatus {
+        PENDING
+        IN_PROGRESS
+        COMPLETED
+        BLOCKED
+        ERROR
+    }
+
+    enum DiagramType {
+        CLASS
+        SEQUENCE
+        ACTIVITY
+        COMPONENT
+        STATE
+        USE_CASE
+    }
+}
+
+package "UML Generators" {
+    abstract class BaseGenerator {
+        # encoder: PlantUmlEncoder
+        --
+        + {abstract} generate(input: any): Promise<string>
+        # encode(content: string): string
+        # wrap(content: string, type: string): string
+    }
+
+    class ClassDiagramGenerator extends BaseGenerator {
+        - parser: TypeScriptParser
+        --
+        + generate(files: string[]): Promise<string>
+        - parseClasses(ast: SourceFile): ClassInfo[]
+        - generateRelationships(classes: ClassInfo[]): string
+    }
+
+    class SequenceDiagramGenerator extends BaseGenerator {
+        --
+        + generate(spec: Specification): Promise<string>
+        - extractActors(spec: Specification): Actor[]
+        - generateMessages(stories: UserStory[]): string
+    }
+
+    class ActivityDiagramGenerator extends BaseGenerator {
+        --
+        + generate(plan: Plan): Promise<string>
+        - parsePhases(plan: Plan): ActivityNode[]
+        - generateFlow(nodes: ActivityNode[]): string
+    }
+
+    class ComponentDiagramGenerator extends BaseGenerator {
+        --
+        + generate(rootPath: string): Promise<string>
+        - scanProjectStructure(root: string): Component[]
+        - generateDependencies(components: Component[]): string
+    }
+
+    class StateDiagramGenerator extends BaseGenerator {
+        --
+        + generate(file: string): Promise<string>
+        - detectStateMachines(ast: SourceFile): StateMachine[]
+        - generateTransitions(states: State[]): string
+    }
+}
+
+package "External" {
+    class VSCode <<external>> {
+        {static} + commands
+        {static} + window
+        {static} + workspace
+    }
+
+    class Octokit <<external>>
+    class SimpleGit <<external>>
+    class TsMorph <<external>>
+}
+
+' Relationships
+Extension --> CommandRegistry : creates
+Extension --> ServiceContainer : creates
+Extension --> VSCode : uses
+
+CommandRegistry --> ServiceContainer : uses
+
+ServiceContainer --> SpecificationService : manages
+ServiceContainer --> PlanningService : manages
+ServiceContainer --> TaskService : manages
+ServiceContainer --> UmlGenerationService : manages
+ServiceContainer --> GitHubService : manages
+ServiceContainer --> GitService : manages
+ServiceContainer --> TemplateService : manages
+
+SpecificationService --> TemplateService : uses
+SpecificationService --> Specification : creates
+PlanningService --> SpecificationService : uses
+PlanningService --> Plan : creates
+TaskService --> PlanningService : uses
+TaskService --> Task : creates
+
+UmlGenerationService --> ClassDiagramGenerator : uses
+UmlGenerationService --> SequenceDiagramGenerator : uses
+UmlGenerationService --> ActivityDiagramGenerator : uses
+UmlGenerationService --> ComponentDiagramGenerator : uses
+UmlGenerationService --> StateDiagramGenerator : uses
+UmlGenerationService --> UmlDiagram : creates
+UmlGenerationService --> TsMorph : uses
+
+GitHubService --> Octokit : uses
+GitService --> SimpleGit : uses
+
+SpecTreeProvider --> Specification : displays
+TaskTreeProvider --> Task : displays
+UmlPreviewProvider --> UmlDiagram : renders
+
+Task --> TaskStatus : has
+UmlDiagram --> DiagramType : has
+
+@enduml

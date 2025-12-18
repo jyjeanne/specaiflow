@@ -1,0 +1,230 @@
+@startuml Activity Diagram - SDD Workflow
+skinparam activityShape roundedBox
+skinparam backgroundColor #FEFEFE
+skinparam activity {
+    BackgroundColor #F8F9FA
+    BorderColor #333333
+    DiamondBackgroundColor #E8E8E8
+}
+
+title SpecAiFlow - Spec-Driven Development Workflow
+
+|User|
+start
+
+:Open VS Code with project;
+
+|SpecAiFlow Extension|
+
+:Activate Extension;
+
+|User|
+
+if (Project initialized?) then (no)
+    :Execute "SpecAiFlow: Initialize";
+
+    |SpecAiFlow Extension|
+
+    :Show AI Agent selection;
+    :Download templates from GitHub;
+    :Create folder structure;
+
+    partition "Folder Structure" {
+        :Create .specaiflow/;
+        :Create specs/;
+        :Create specs/diagrams/;
+        :Create memory/;
+    }
+
+    :Initialize Git repository;
+    :Create initial commit;
+
+    |User|
+endif
+
+:Execute "SpecAiFlow: Constitution";
+
+|SpecAiFlow Extension|
+
+:Load constitution template;
+:Open editor with template;
+
+|User|
+
+:Define project principles;
+:Save constitution.md;
+
+|SpecAiFlow Extension|
+
+:Generate UML: Component Diagram;
+note right
+  Auto-generate project
+  structure diagram
+end note
+
+|User|
+
+:Execute "SpecAiFlow: Create Spec";
+:Enter feature description;
+
+|SpecAiFlow Extension|
+
+:Create feature branch;
+:Generate spec from template;
+:Open spec editor;
+
+|User|
+
+:Write user stories;
+:Define acceptance criteria;
+:Save specification;
+
+|SpecAiFlow Extension|
+
+:Validate specification;
+:Generate UML: Use Case Diagram;
+
+|User|
+
+if (Need clarification?) then (yes)
+    :Execute "SpecAiFlow: Clarify";
+
+    |SpecAiFlow Extension|
+
+    :Analyze spec for ambiguities;
+    :Generate clarification questions;
+
+    |User|
+
+    :Answer questions;
+    :Update specification;
+else (no)
+endif
+
+:Execute "SpecAiFlow: Create Plan";
+
+|SpecAiFlow Extension|
+
+:Load spec and constitution;
+:Generate implementation plan;
+:Create technical decisions;
+:Generate data models;
+:Create API contracts;
+
+partition "Generated Artifacts" {
+    :plan.md;
+    :data-model.md;
+    :contracts/*.md;
+}
+
+:Generate UML: Sequence Diagrams;
+:Generate UML: Class Diagram (data models);
+
+|User|
+
+:Review and refine plan;
+
+if (Run analysis?) then (yes)
+    :Execute "SpecAiFlow: Analyze";
+
+    |SpecAiFlow Extension|
+
+    :Cross-reference all artifacts;
+    :Check consistency;
+    :Generate validation report;
+    :Generate UML: Activity Diagram;
+
+    |User|
+
+    :Review analysis results;
+    :Fix any issues;
+else (no)
+endif
+
+:Execute "SpecAiFlow: Generate Tasks";
+
+|SpecAiFlow Extension|
+
+:Parse plan.md;
+:Parse contracts/;
+:Generate task list;
+:Mark parallelizable tasks;
+:Save tasks.md;
+
+:Generate UML: Activity Diagram (tasks);
+:Update Task Tree View;
+
+|User|
+
+:Review task list;
+
+if (Generate checklist?) then (yes)
+    :Execute "SpecAiFlow: Checklist";
+
+    |SpecAiFlow Extension|
+
+    :Generate quality checklist;
+    :Save checklist.md;
+
+    |User|
+endif
+
+:Execute "SpecAiFlow: Implement";
+
+|SpecAiFlow Extension|
+
+:Load current task;
+
+|AI Agent|
+
+:Read task context;
+:Generate implementation;
+:Run tests;
+
+|SpecAiFlow Extension|
+
+:Validate against contracts;
+:Update task status;
+
+|User|
+
+fork
+    :Review code changes;
+fork again
+    |SpecAiFlow Extension|
+    :Generate UML: Updated Class Diagram;
+end fork
+
+:Approve changes;
+
+|SpecAiFlow Extension|
+
+:Git commit with message;
+:Move to next task;
+
+if (More tasks?) then (yes)
+    |User|
+    :Continue implementation;
+    note right: Loop back to implement
+else (no)
+    |SpecAiFlow Extension|
+
+    :Generate final UML diagrams;
+
+    partition "Final UML Artifacts" {
+        :class-diagram.puml;
+        :sequence-diagrams/*.puml;
+        :component-diagram.puml;
+        :activity-diagram.puml;
+    }
+
+    :Create pull request (optional);
+
+    |User|
+
+    :Feature complete!;
+
+    stop
+endif
+
+@enduml
